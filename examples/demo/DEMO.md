@@ -1,17 +1,26 @@
 # Demo：五分钟看到治理环
 
-两步，从零看到「完成不可伪造」在你机器上跑起来。
+从零看到「完成不可伪造」在你机器上跑起来。**用你的 agent（不需要 Claude Code）就能看核心。**
 
-## 第 1 步：协议链（不需要对话）
+## 第 1 步：bare 模式（任何 agent 都能跑）
 
 ```bash
-cd <你的 governed-project>
-python smoke/smoke_client.py
+cd agent-governance
+export DEEPSEEK_API_KEY=sk-...        # 任意 OpenAI 兼容模型
+python bare.py examples/demo/bare-demo \
+  --task "create demo-output.txt with content 'hello-governance'"
 ```
 
-应看到 `SMOKE PASS: handles chain + rejection + gate all verified`——`start_run → append_receipt ×2 → check_complete` 全链走通，外加「未知 handle 拒绝」「未完成门控拒绝」两个负路径。这就是收据纪律的最小演示：**不是模型说完成就完成，是 harness 验证了才算**。
+看输出里这行——**这就是证据纪律**：
+```
+[bare] model proposed (observation): echo 'hello-governance' > demo-output.txt
+[bare] acceptance verify-output: exit 0 (RECEIPT)    ← 模型的话不算，check 过了才算
+verdict: PASS (acceptance receipt green)
+```
 
-## 第 2 步：完整治理环（进 Claude Code）
+模型提议的命令是 observation；验收 check 的真实 exit code 才是 receipt。**模型说「做好了」≠ 完成。**
+
+## 第 2 步（可选，Claude Code 用户）：完整治理环
 
 ```bash
 cd <你的 governed-project>

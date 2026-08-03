@@ -6,17 +6,27 @@
 
 裸 agent 有三个结构性缺陷：会过度声称（「修好了」其实测试没过）、会越界写、会自评虚高。本协议用**机械机制**（不是提示词）堵这三个洞：**收据 > 自述**、**确定性 gate**、**盲评防自我恭维**。
 
-## 一键安装（60 秒）
+## 60 秒上手
+
+**先回答：你用哪个 agent？**
+
+| 你的 agent | 推荐 | 命令 |
+|---|---|---|
+| **其他 agent**（Trae / Cursor / Windsurf / 你自己的） | **bare 模式**（推荐） | `python bare.py examples/demo/bare-demo --task "create demo-output.txt with content 'hello-governance'"` |
+| **Claude Code CLI** | 完整版（严格更好） | `python install.py && cd governed-project && claude` |
+
+**非 Claude Code 用户，直接用 bare 模式（不需要装任何东西，模型 API + git 就行）：**
 
 ```bash
 git clone <your-repo-url> agent-governance && cd agent-governance
-python install.py        # Unix: ./setup.sh | Windows: .\setup.ps1
-cd governed-project && claude
+export DEEPSEEK_API_KEY=sk-...      # 任意 OpenAI 兼容模型
+python bare.py examples/demo/bare-demo \
+  --task "create demo-output.txt with content 'hello-governance'"
 ```
 
-安装器会：复制治理骨架到 `governed-project/`、装 5 个治理 skill、配好四条 hooks、注册 MCP、跑会话自检验证。然后你在 Claude Code 里说「**收成 capsule**」就能走完整治理环。详见 [`INSTALL.md`](./INSTALL.md)。
+bare 模式：模型提命令（observation）→ 真实执行 → 验收 check 的 **exit code 裁决（receipt）**——模型说「做好了」不算数，check 过了才算。**不要跑 install.py**——它装的是 Claude Code 专属的 hooks/skills/MCP，在你的 agent 里不会激活。
 
-**没有 Claude Code？** 可用 `bare.py` 跑核心证据纪律（模型提命令 → 真实收据 → 验收裁决），见 [`INSTALL.md`](./INSTALL.md#bare-模式没有-claude-code-也能用核心)。但 Claude Code 完整版体验严格更好（确定性 gate / skills / MCP / 会话自检）。
+**有 Claude Code CLI？** 完整版严格更好（确定性 gate / 5 skills / MCP / 会话自检），见 [`INSTALL.md`](./INSTALL.md)。
 
 ## 快速了解
 
