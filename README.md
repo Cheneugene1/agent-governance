@@ -16,6 +16,8 @@ cd governed-project && claude
 
 安装器会：复制治理骨架到 `governed-project/`、装 5 个治理 skill、配好四条 hooks、注册 MCP、跑会话自检验证。然后你在 Claude Code 里说「**收成 capsule**」就能走完整治理环。详见 [`INSTALL.md`](./INSTALL.md)。
 
+**没有 Claude Code？** 可用 `bare.py` 跑核心证据纪律（模型提命令 → 真实收据 → 验收裁决），见 [`INSTALL.md`](./INSTALL.md#bare-模式没有-claude-code-也能用核心)。但 Claude Code 完整版体验严格更好（确定性 gate / skills / MCP / 会话自检）。
+
 ## 快速了解
 
 - [`CONSTITUTION.md`](./CONSTITUTION.md) — 治理协议本体（硬核心 / 证据分级 / 治理环 / 进化协议 / 三权分立 / 可移植要求）。**先读这个。**

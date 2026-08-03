@@ -1,0 +1,33 @@
+id: bare-demo-hello
+baseline: 1
+status: draft
+execution_evidence: harness_v1
+change_audit: workspace_git_v1
+objective: 演示 bare 模式——创建 demo-output.txt 内容精确为 hello-governance 并验证
+allowed_paths:
+- <CAPSULE>/**
+- <CAPSULE>
+forbidden:
+- 修改本胶囊目录以外的文件
+- git commit push
+acceptance:
+- id: verify-output
+  type: command
+  run: python -B <CAPSULE>/checks/check_demo.py
+  protected: false
+claim_limits:
+  may_claim:
+  - demo-output.txt 存在且内容为 hello-governance（以 verify-output 收据为准）
+  must_not_claim:
+  - 无 verify-output 收据的完成声明
+authority:
+- latest_user_adjudication
+- approved_task_baseline
+- executable_checks
+required_inputs:
+- ref: <CAPSULE>/TASK.md
+  read_when: before execution
+  reason: task baseline
+optional_inputs: []
+preconditions: []
+artifacts: {}

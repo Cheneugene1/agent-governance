@@ -42,6 +42,21 @@ claude                            # 在 governed-project 里开会话 → hooks 
 
 然后在 Claude Code 里说：**「收成 capsule」**（触发 creating-task-capsules），给一个小任务，走一遍：胶囊 → 你批准 → harness 执行留痕 → 验收 → 复盘。这就是完整治理环。
 
+## bare 模式（没有 Claude Code 也能用核心）
+
+没有 Claude Code CLI 时，可用 `bare.py` 跑核心证据纪律（收据 > 自述）。前提：Python 3.11+ + 任意 OpenAI 兼容模型 API（如 DeepSeek）+ API key。
+
+```bash
+export DEEPSEEK_API_KEY=sk-...
+python bare.py examples/demo/bare-demo \
+  --task "create demo-output.txt with content 'hello-governance'" \
+  --api-base https://api.deepseek.com/v1 --model deepseek-chat
+```
+
+bare 模式流程：模型提命令（observation）→ 真实执行 → 验收 check 的 **exit code 裁决（receipt）**。模型说「做好了」不算数，check 过了才算。
+
+> ⚠️ **但 Claude Code CLI 会更好。** bare 模式只保留「收据 > 自述」这层核心；完整版还有确定性 gate（越界写 exit2 阻断）、5 个 skill 自动加载、MCP 工具进 agent 循环、会话自检 hook。**有 Claude Code 就用 `python install.py` 完整版**，体验严格优于 bare 模式。
+
 ## 跨平台
 
 - `install.py` 自动检测 `sys.executable` 并把真实路径写进 hooks——Windows / macOS / Linux 通用。
