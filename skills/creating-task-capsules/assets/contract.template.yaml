@@ -1,0 +1,29 @@
+id: task-id
+baseline: 1
+status: draft
+execution_evidence: harness_v1
+change_audit: workspace_git_v1
+objective: one concrete outcome
+allowed_paths: []
+forbidden: []
+acceptance:
+  - id: check-1
+    type: command
+    run: command or inspect instruction
+    protected: false
+claim_limits:
+  may_claim: []
+  must_not_claim: []
+authority:
+  - latest_user_adjudication
+  - locked_decisions
+  - executable_tests
+  - code
+  - approved_task_baseline
+required_inputs: []
+optional_inputs: []
+# Optional, read-only start-state assertions. Never auto-repair.
+preconditions: []
+# Optional approved bindings. Default kind is path; scalar values need kind: value.
+# Only {baseline} is supported, and path bindings must be allowed.
+artifacts: {}

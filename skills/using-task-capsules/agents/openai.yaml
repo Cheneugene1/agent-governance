@@ -1,0 +1,4 @@
+interface:
+  display_name: "Use Task Capsules"
+  short_description: "Run task baselines with auditable context reads"
+  default_prompt: "Use $using-task-capsules to execute this task capsule while recording what context you read and what you verified."

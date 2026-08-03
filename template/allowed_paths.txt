@@ -1,0 +1,5 @@
+# Governance pilot allowed write roots (filled at install time).
+# A PreToolUse Edit/Write whose .tool_input.file_path is outside every root
+# is blocked with exit 2.
+{{REPO}}
+{{TEMP_SMOKE}}

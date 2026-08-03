@@ -1,0 +1,10 @@
+{
+  "posttooluse_real_firing": {
+    "known_broken": true,
+    "note": "v2.x bug #59513/#36310/#82314: PostToolUse 对 LLM 发起的 Bash 不触发（本会话实测零追加）"
+  },
+  "sessionstart_trigger": {
+    "known_broken": true,
+    "note": "SessionStart 真实触发待首次验证（本会话无法测，需下个会话看 latest.json 时间戳是否刷新）"
+  }
+}

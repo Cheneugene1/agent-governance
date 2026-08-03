@@ -1,0 +1,4 @@
+interface:
+  display_name: "Create Task Capsules"
+  short_description: "Compile long handoffs into compact task baselines"
+  default_prompt: "Use $creating-task-capsules to turn this long engineering handoff into a compact, auditable task capsule."

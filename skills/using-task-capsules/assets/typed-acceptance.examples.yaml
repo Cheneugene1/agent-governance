@@ -1,0 +1,13 @@
+# Projection/state-transition checkers print exactly one JSON object to stdout.
+projection_stdout:
+  observed:
+    - ev-create
+
+state_transition_stdout:
+  before:
+    windowCount: 1
+  action: click view evidence twice
+  after:
+    windowCount: 1
+    focused: true
+    identity: detail-window-1

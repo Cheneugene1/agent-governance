@@ -1,0 +1,4 @@
+interface:
+  display_name: "Project Knowledge Governance"
+  short_description: "Keep project knowledge concise and current"
+  default_prompt: "Use $govern-project-knowledge to initialize or audit this project knowledge system."

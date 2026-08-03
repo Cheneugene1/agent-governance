@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "philosophy_mode": "pragmatic",
+  "reflective_routing_files": ["AGENTS.md", "CLAUDE.md"],
+  "max_lines": 200,
+  "required_files": [
+    "ONBOARDING.md",
+    "STATUS.md",
+    "ROADMAP.md",
+    "_knowledge/CURRENT-HANDOFF.md",
+    "_knowledge/README.md"
+  ],
+  "managed_globs": [
+    "ONBOARDING.md",
+    "STATUS.md",
+    "ROADMAP.md",
+    "_knowledge/*.md",
+    "PROJECT-PHILOSOPHY.md",
+    "docs/philosophy/*.md"
+  ],
+  "exclude_globs": [
+    "docs/archive/**",
+    "docs/plans/**",
+    "docs/superpowers/plans/**"
+  ],
+  "ownership": [
+    {
+      "code": ["src/**", "app/**", "lib/**", "agentforge/**"],
+      "docs": ["STATUS.md", "_knowledge/README.md"]
+    },
+    {
+      "code": ["tests/**", "test/**"],
+      "docs": ["STATUS.md"]
+    },
+    {
+      "code": ["pyproject.toml", "package.json", "requirements*.txt"],
+      "docs": ["ONBOARDING.md"]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>项目决策进度树</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #1a2230; --line: #2c3a4d; --text: #dce3ec; --dim: #8a97a8;
+    --mofan: #3fb96f; --hege: #4a9edd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--line); display: flex; gap: 24px; flex-wrap: wrap; align-items: baseline; }
+  header h1 { font-size: 18px; }
+  header .meta { color: var(--dim); font-size: 12px; }
+  #boards { display: flex; gap: 16px; padding: 12px 24px; flex-wrap: wrap; }
+  .board { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 12px; }
+  .board b { display: block; margin-bottom: 4px; font-size: 13px; }
+  .pip { display: inline-block; margin-right: 8px; }
+  main { display: flex; min-height: calc(100vh - 140px); }
+  #tree { flex: 1.2; padding: 24px; overflow: auto; }
+  #detail { flex: 1; border-left: 1px solid var(--line); padding: 24px; overflow: auto; }
+  .stage { margin-bottom: 8px; }
+  .stage-name { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin: 16px 0 8px; }
+  .node { display: flex; align-items: center; gap: 12px; background: var(--panel); border: 1px solid var(--line);
+          border-left: 4px solid var(--dim); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; cursor: pointer; }
+  .node:hover { border-color: #4a5a70; }
+  .node.active { outline: 2px solid #6ea8ff; }
+  .node .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .node .t { flex: 1; }
+  .node .sub { color: var(--dim); font-size: 12px; }
+  .lv-模范 { border-left-color: #3fb96f; } .lv-模范 .dot { background: #3fb96f; }
+  .lv-合格 { border-left-color: #4a9edd; } .lv-合格 .dot { background: #4a9edd; }
+  .c-模范 { color: #3fb96f; } .c-合格 { color: #4a9edd; } .c-侥幸 { color: #e0b13f; }
+  .c-失误 { color: #e05f4e; } .c-unknown { color: #8a97a8; }
+  .lv-侥幸 { border-left-color: #e0b13f; } .lv-侥幸 .dot { background: #e0b13f; }
+  .lv-失误 { border-left-color: #e05f4e; } .lv-失误 .dot { background: #e05f4e; }
+  .lv-unknown { border-left-color: #8a97a8; } .lv-unknown .dot { background: #8a97a8; }
+  #detail h2 { font-size: 16px; margin-bottom: 8px; }
+  #detail .row { margin: 10px 0; }
+  #detail .k { color: var(--dim); font-size: 12px; }
+  #detail .dim { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 6px 0; font-size: 13px; }
+  #detail ul { padding-left: 18px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; margin-right: 6px; }
+  #empty { color: var(--dim); margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <h1>项目决策进度树</h1>
+  <span class="meta" id="meta"></span>
+</header>
+<div id="boards"></div>
+<main>
+  <div id="tree"></div>
+  <div id="detail"><div id="empty">点击左侧节点查看决策详情与评分证据</div></div>
+</main>
+<script>
+const LEDGER = __LEDGER_JSON__;
+const LEVELS = ["模范","合格","侥幸","失误","unknown"];
+const CLS = l => "c-" + (LEVELS.includes(l) ? l : "unknown");
+
+document.getElementById("meta").textContent =
+  `${LEDGER.project || ""} · 生成于 ${LEDGER.generated_at || ""} · ${LEDGER.decisions.length} 个决策点`;
+
+// scoreboards
+const boards = document.getElementById("boards");
+for (const [name, sb] of Object.entries(LEDGER.scoreboards || {})) {
+  if (name === "skills") continue;
+  boards.appendChild(boardEl(name, sb));
+}
+for (const [name, sb] of Object.entries((LEDGER.scoreboards || {}).skills || {})) {
+  boards.appendChild(boardEl("skill: " + name, sb));
+}
+function boardEl(name, sb) {
+  const d = document.createElement("div");
+  d.className = "board";
+  d.innerHTML = `<b>${esc(name)}</b>` + LEVELS.map(l =>
+    `<span class="pip ${CLS(l)}">${l} ${sb[l] || 0}</span>`).join("");
+  return d;
+}
+
+// tree by stage
+const tree = document.getElementById("tree");
+const byStage = {};
+for (const s of LEDGER.stage_axis || []) byStage[s] = [];
+for (const d of LEDGER.decisions) (byStage[d.stage] ||= []).push(d);
+for (const [stage, list] of Object.entries(byStage)) {
+  if (!list.length) continue;
+  const sec = document.createElement("div");
+  sec.className = "stage";
+  sec.innerHTML = `<div class="stage-name">${esc(stage)}</div>`;
+  for (const d of list) {
+    const n = document.createElement("div");
+    n.className = `node lv-${d.overall}`;
+    n.innerHTML = `<span class="dot"></span>
+      <div class="t"><div>${esc(d.title)}</div>
+      <div class="sub">${d.date} · ${actorName(d.actor)} · <span class="${CLS(d.overall)}">${d.overall}</span>
+      ${d.divergence ? " · ⚠ 质量/结果背离" : ""}</div></div>`;
+    n.onclick = () => { document.querySelectorAll(".node").forEach(x => x.classList.remove("active")); n.classList.add("active"); show(d); };
+    sec.appendChild(n);
+  }
+  tree.appendChild(sec);
+}
+
+function actorName(a) { return {user:"用户", agent:"agent", adversarial:"对抗结论"}[a] || a; }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function show(d) {
+  const det = document.getElementById("detail");
+  const dims = Object.entries(d.ratings || {}).map(([k, r]) =>
+    `<div class="dim"><b>${k}</b> <span class="${CLS(r.level)}">${r.level}</span>${k === d.decisive_dimension ? ' <span class="badge">主导</span>' : ""}
+     <ul>${(r.evidence || []).map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>`).join("");
+  det.innerHTML = `
+    <h2>${esc(d.title)}</h2>
+    <div class="row"><span class="badge">${d.id}</span><span class="badge">${d.date}</span>
+      <span class="badge">${actorName(d.actor)}</span>
+      ${d.related_skill ? `<span class="badge">skill: ${esc(d.related_skill)}</span>` : ""}</div>
+    <div class="row"><div class="k">矛盾</div>${esc(d.conflict)}</div>
+    <div class="row"><div class="k">当时选项</div><ul>${(d.options||[]).map(o=>`<li>${esc(o)}</li>`).join("")}</ul></div>
+    <div class="row"><div class="k">所选</div>${esc(d.chosen)}</div>
+    <div class="row"><div class="k">当时理由</div>${esc(d.rationale_at_time)}</div>
+    <div class="row"><div class="k">当时证据</div><ul>${(d.evidence_at_time||[]).map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>
+    <div class="row"><div class="k">结果</div>${esc(d.outcome)} ${d.divergence ? "· ⚠ " + esc(d.divergence) : ""}</div>
+    <div class="row"><div class="k">维度评分</div>${dims}</div>
+    <div class="row"><div class="k">主导维度声明</div>${esc(d.decisive_dimension)}：${esc(d.decisive_reason)}</div>
+    <div class="row"><div class="k">综合定级</div><span class="${CLS(d.overall)}" style="font-size:16px">${d.overall}</span></div>
+    <div class="row"><div class="k">反方证据</div>${esc(d.counter_evidence)}</div>`;
+}
+
+// unknown zones
+if ((LEDGER.unknown_zones || []).length) {
+  const z = document.createElement("div");
+  z.className = "stage";
+  z.innerHTML = `<div class="stage-name">证据盲区</div>` +
+    LEDGER.unknown_zones.map(x => `<div class="node lv-unknown"><span class="dot"></span><div class="t">${esc(x)}</div></div>`).join("");
+  tree.appendChild(z);
+}
+</script>
+</body>
+</html>

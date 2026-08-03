@@ -1,0 +1,37 @@
+acceptance:
+  - id: focused-check
+    type: command
+    run: python -m pytest tests/test_focused.py -q
+
+  - id: presenter-tdd
+    type: red_green
+    red:
+      expectedExit: nonzero
+      requiredFailurePatterns:
+        - create path contains forbidden 414 evidence
+    green:
+      expectedExit: 0
+
+  # Projection checker stdout must be exactly one JSON object.
+  # Required field: observed (string array). Harness validates:
+  #   mustInclude ⊆ observed
+  #   mustExclude ∩ observed = ∅
+  # Example checker stdout:
+  #   {"selectedPath":"create","observed":["ev-create"],"pass":true}
+  - id: create-path-isolation
+    type: projection
+    selectedPath: create
+    mustInclude:
+      - ev-create
+    mustExclude:
+      - ev-414-risk
+      - concept-only-claim
+
+  - id: detail-window-singleton
+    type: state_transition
+    before:
+      windowCount: 1
+    action: click view evidence twice
+    after:
+      windowCount: 1
+      focused: true
