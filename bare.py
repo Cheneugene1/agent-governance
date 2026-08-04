@@ -11,10 +11,9 @@ Runs in a throwaway git sandbox: the capsule is copied there, any
 `<CAPSULE>` placeholders are filled, and the whole governed loop (init -> read
 -> exec -> finish) executes against the sandbox. Nothing pollutes your repo.
 
-> Note: this is the minimal CORE. The full experience — deterministic
-> Edit/Write gate, auto-loaded skills, MCP tools in the loop, session
-> self-check hooks — needs Claude Code CLI (python install.py). Use bare mode
-> only when Claude Code is unavailable; the full version is strictly better.
+> bare mode is the DEFAULT entry for any agent. If you use Claude Code CLI,
+> the full installer (python install.py) layers deterministic gates, auto-
+> loaded skills, MCP tools and a session self-check on top of the same core.
 
 Usage:
   python bare.py examples/demo/bare-demo \
@@ -60,13 +59,15 @@ def ask_model(api_base: str, model: str, api_key: str, task: str) -> str:
 
 
 def sh(args, **kw):
-    return subprocess.run(args, capture_output=True, text=True, **kw)
+    return subprocess.run(args, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace", **kw)
 
 
 def find_run_manifest() -> Path | None:
+    # prefer the repo's own copy over a stale ~/.claude/skills copy
     for cand in [
-        Path.home() / ".claude" / "skills" / "using-task-capsules" / "scripts" / "run_manifest.py",
         Path(__file__).resolve().parent / "template" / "run_manifest.py",
+        Path.home() / ".claude" / "skills" / "using-task-capsules" / "scripts" / "run_manifest.py",
     ]:
         if cand.exists():
             return cand
@@ -103,9 +104,10 @@ def fill(text: str, capsule: Path) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Bare-mode Agent Governance driver (no Claude Code)")
     ap.add_argument("capsule", type=Path, help="capsule dir containing TASK.md + contract.yaml")
-    ap.add_argument("--task", required=True, help="task description sent to the model")
-    ap.add_argument("--api-base", required=True, help="OpenAI-compatible base URL, e.g. https://api.deepseek.com/v1")
-    ap.add_argument("--model", required=True, help="model name")
+    ap.add_argument("--task", default=None, help="task description sent to the model (unused with --command)")
+    ap.add_argument("--command", default=None, help="provide the command directly — NO model / API key needed")
+    ap.add_argument("--api-base", default="https://api.deepseek.com/v1", help="OpenAI-compatible base URL")
+    ap.add_argument("--model", default="deepseek-chat", help="model name")
     ap.add_argument("--key-env", default="DEEPSEEK_API_KEY", help="env var holding the API key")
     ap.add_argument("--run-id", default="bare-demo")
     args = ap.parse_args()
@@ -114,21 +116,30 @@ def main() -> int:
     if rm is None:
         print("[bare] run_manifest.py not found — run the full install first (python install.py)", file=sys.stderr)
         return 1
-    api_key = os.environ.get(args.key_env, "")
-    if not api_key:
-        print(f"[bare] API key env {args.key_env} not set", file=sys.stderr)
-        return 1
     if shutil.which("git") is None:
         print("[bare] git not found — bare mode needs git for the change audit", file=sys.stderr)
         return 1
 
-    # 1. model proposes a command (observation — not yet trusted)
-    print(f"[bare] asking {args.model} for a command...")
-    command = ask_model(args.api_base, args.model, api_key, args.task)
-    if not command:
-        print("[bare] model returned an empty command", file=sys.stderr)
-        return 1
-    print(f"[bare] model proposed (observation): {command}")
+    # 1. decide the command (observation — not yet trusted). The model is an
+    #    OPTIONAL proposer; --command lets you supply it yourself, no API key.
+    if args.command:
+        command = args.command
+        print(f"[bare] command supplied by user: {command}")
+    else:
+        api_key = os.environ.get(args.key_env, "")
+        if not api_key:
+            print(f"[bare] no --command and no API key set — provide --command "
+                  f"(no model/API key needed) or export {args.key_env}", file=sys.stderr)
+            return 1
+        if not args.task:
+            print("[bare] --task is required when using the model (or use --command)", file=sys.stderr)
+            return 1
+        print(f"[bare] asking {args.model} for a command...")
+        command = ask_model(args.api_base, args.model, api_key, args.task)
+        if not command:
+            print("[bare] model returned an empty command", file=sys.stderr)
+            return 1
+        print(f"[bare] model proposed (observation): {command}")
 
     # 2. build a throwaway git sandbox with a filled copy of the capsule
     sandbox = Path(tempfile.mkdtemp(prefix="agent-governance-bare-"))
@@ -160,10 +171,11 @@ def main() -> int:
 
     # 5. execute the model's command (raw observation). Prefer bash when present so
     #    POSIX-style commands the model proposes behave consistently.
+    _enc = {"encoding": "utf-8", "errors": "replace"}
     if shutil.which("bash"):
-        exec_r = subprocess.run(["bash", "-c", command], cwd=str(workdir), capture_output=True, text=True)
+        exec_r = subprocess.run(["bash", "-c", command], cwd=str(workdir), capture_output=True, text=True, **_enc)
     else:
-        exec_r = subprocess.run(command, shell=True, cwd=str(workdir), capture_output=True, text=True)
+        exec_r = subprocess.run(command, shell=True, cwd=str(workdir), capture_output=True, text=True, **_enc)
     print(f"[bare] command exit: {exec_r.returncode}  (observation; verdict comes from the acceptance check)")
 
     # 6. run acceptance checks via run_manifest exec (RECEIPT — this decides)
@@ -196,7 +208,7 @@ def main() -> int:
 
     print(f"""
 === bare mode result ===
-  model claim : {command}
+  proposed command : {command}
   verdict     : {'PASS (acceptance receipt green)' if all_green else 'FAIL (acceptance receipt not green)'}
   sandbox     : {sandbox}
   run         : {run_dir}

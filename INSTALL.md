@@ -6,26 +6,33 @@
 
 | 你的情况 | 推荐路径 | 说明 |
 |---|---|---|
-| **不用 Claude Code**（Trae / Cursor / Windsurf / 你自己的 agent / 脚本） | **bare 模式**（`python bare.py`） | 只依赖 Python + 模型 API + git；不需要装任何东西。**这是非 Claude Code 用户的默认推荐。** |
+| **不用 Claude Code**（Trae / Cursor / Windsurf / 你自己的 agent / 脚本） | **bare 模式**（`python bare.py`） | 只依赖 Python + git；**不需要装任何东西**（模型 API 仅当用 `--task` 让模型提议命令时可选）。**这是非 Claude Code 用户的默认推荐。** |
 | **用 Claude Code CLI** | 完整版（`python install.py`） | 多拿到确定性 gate / 5 skills 自动加载 / MCP 工具 / 会话自检。Claude Code 只是**可选的完整版宿主**。 |
 
 > ⚠️ **非 Claude Code 用户：不要跑 `install.py`。** 它装的是 Claude Code 专属的 hooks/skills/MCP，在你的 agent 里不会激活，还容易让你（或你的 agent）误以为要装 Claude Code。直接跳到下面的「bare 模式（非 Claude Code 用户）」。
 
 ## bare 模式（非 Claude Code 用户 · 推荐）
 
-**前置**：Python 3.11+ · git · 一个 OpenAI 兼容模型 API（DeepSeek 等）+ API key。**不需要 Claude Code。**
+**前置**：Python 3.11+ · git。**不需要 Claude Code，演示连 API key 都不用**（模型只是可选的「提议者」）。
 
 ```bash
 git clone <your-repo-url> agent-governance
 cd agent-governance
-export DEEPSEEK_API_KEY=sk-...     # 或你自己的模型 key
+pip install -r requirements.txt
+# 方式 A：你自己给命令（免模型、免 API key）—— 推荐先跑这个
 python bare.py examples/demo/bare-demo \
-  --task "create demo-output.txt with content 'hello-governance'"
+  --command "echo hello-governance > demo-output.txt"
+
+# 方式 B：让模型自动提议（需要 API key，可选）
+export DEEPSEEK_API_KEY=sk-...
+python bare.py examples/demo/bare-demo \
+  --task "create demo-output.txt with content 'hello-governance'" \
+  --api-base https://api.deepseek.com/v1 --model deepseek-chat
 ```
 
-bare 模式流程：**模型提命令（observation）→ 真实执行 → 验收 check 的 exit code 裁决（receipt）**。模型说「做好了」不算数，check 过了才算——核心证据纪律保留。
+bare 模式流程：**命令（observation）→ 真实执行 → 验收 check 的 exit code 裁决（receipt）**。谁说「做好了」都不算数，check 过了才算——核心证据纪律保留。
 
-想用它做自己的任务：把任务压成一个 capsule（TASK.md + contract.yaml，参考 `examples/demo/bare-demo/`），`python bare.py <你的capsule> --task "..."`。
+想用它做自己的任务：把任务压成一个 capsule（TASK.md + contract.yaml，参考 `examples/demo/bare-demo/`），`python bare.py <你的capsule> --command "..."`（或 `--task` 走模型）。
 
 ## 完整版（Claude Code 用户）
 
@@ -34,6 +41,7 @@ bare 模式流程：**模型提命令（observation）→ 真实执行 → 验�
 ```bash
 git clone <your-repo-url> agent-governance
 cd agent-governance
+pip install -r requirements.txt
 python install.py          # 或 Unix: ./setup.sh | Windows: .\setup.ps1
 cd governed-project && claude
 ```

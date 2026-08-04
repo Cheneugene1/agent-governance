@@ -20,7 +20,7 @@ def sample_ledger():
     return {
         "version": "1",
         "generated_at": "2026-07-26T12:00:00+08:00",
-        "project": "<PROJECT>",
+        "project": "demo-project",
         "stage_axis": ["recovery"],
         "decisions": [
             {
@@ -123,7 +123,7 @@ class RetrospectiveToolTests(unittest.TestCase):
             rendered = output_path.read_text(encoding="utf-8")
             self.assertNotIn("__LEDGER_JSON__", rendered)
             self.assertIn("D-20260726-01", rendered)
-            self.assertIn("C:\\\\code\\\\<PROJECT>", rendered)
+            self.assertIn("demo-project", rendered)
 
     def test_skill_documents_codex_blind_review_adapter(self):
         text = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")

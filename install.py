@@ -78,16 +78,28 @@ def main() -> int:
             shutil.copytree(skill, dst, dirs_exist_ok=True)
             log(f"skill installed -> {dst}")
 
-    # 4. register MCP
+    # 4. register MCP (best-effort; must never crash the install)
+    mcp_ok = False
     if not args.no_mcp:
-        r = subprocess.run(["claude", "mcp", "add", "governance", "--",
-                            str(py), str(target / "server.py")],
-                           capture_output=True, text=True)
-        if r.returncode == 0:
-            log("governance MCP registered")
-        else:
-            log(f"WARN: MCP registration failed: {r.stderr.strip()}")
+        claude = shutil.which("claude")
+        if claude is None:
+            log("WARN: claude CLI not found on PATH — MCP not registered")
             log(f"  manual: claude mcp add governance -- {py} {target / 'server.py'}")
+        else:
+            try:
+                # shell=True so npm's claude.cmd (Windows) is launchable too
+                r = subprocess.run(
+                    f'"{claude}" mcp add governance -- "{py}" "{target / "server.py"}"',
+                    shell=True, capture_output=True, text=True)
+                if r.returncode == 0:
+                    log("governance MCP registered")
+                    mcp_ok = True
+                else:
+                    log(f"WARN: MCP registration failed: {r.stderr.strip()}")
+                    log(f"  manual: claude mcp add governance -- {py} {target / 'server.py'}")
+            except OSError as exc:
+                log(f"WARN: could not run claude CLI ({exc}) — MCP not registered")
+                log(f"  manual: claude mcp add governance -- {py} {target / 'server.py'}")
 
     # 5. self-check
     log("running session self-check...")
@@ -96,16 +108,21 @@ def main() -> int:
     print(r.stdout or "")
     if r.stderr:
         print(r.stderr)
+    selfcheck_ok = r.returncode == 0
     log(f"self-check exit code: {r.returncode} (0 = substrate healthy)")
 
-    # 6. next steps
+    # 6. success banner ONLY on a clean install; real exit code otherwise
+    if not selfcheck_ok:
+        log("install INCOMPLETE: self-check failed (see output above). "
+            "Dependencies missing? run: pip install -r requirements.txt")
+        return 1
     print(f"""
 === Agent Governance installed ===
-  project : {target}
-  skills  : {Path.home() / '.claude' / 'skills'} (5 skills)
-  hooks   : {target / '.claude' / 'settings.json'}
-  MCP     : governance
-  self-check: {'OK' if r.returncode == 0 else 'SEE OUTPUT ABOVE'}
+  project    : {target}
+  skills     : {Path.home() / '.claude' / 'skills'} (5 skills)
+  hooks      : {target / '.claude' / 'settings.json'}
+  MCP        : {'governance' if mcp_ok else 'NOT registered (see warnings above)'}
+  self-check : OK
 
 next steps:
   1. cd {target}

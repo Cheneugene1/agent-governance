@@ -1,7 +1,7 @@
 # Agent Governance — 说明文档
 
 > 一套**模型无关、证据驱动、不可自批、受控进化**的 Agent 治理生态。本文件解释它是什么、解决什么问题、怎么用、怎么移植。
-> 协议本体见 [`CONSTITUTION.md`](./CONSTITUTION.md)；参考实现为 `governance-pilot/`（Claude Code + DeepSeek V4 Flash 上实跑的切片）。
+> 协议本体见 [`CONSTITUTION.md`](./CONSTITUTION.md)；参考实现见 `template/` + `skills/`（本仓库，Claude Code + DeepSeek V4 Flash 上实跑的切片）。
 
 ## 1. 这是什么（一句话）
 
@@ -66,13 +66,18 @@
 ## 9. 参考实现布局
 
 ```
-governance-pilot/
-  CONSTITUTION.md        # 治理协议本体（可移植资产）
-  server.py              # MCP server：start_run / append_receipt / check_complete
-  store.py               # 收据 store（provenance 分级）
-  hooks/                 # check_path（gate）/ record_receipt / check_complete
-  smoke/self_check.py    # 会话自检
-  task-capsules/         # capsule 模板与 run 留痕
-  scenario-tracks/       # 三轨 benchmark 压测（tau/terminal/agencybench）
-  results/               # 复盘 / 台账 / 评价 / 进化台账
+agent-governance/            # 本仓库
+  CONSTITUTION.md            # 治理协议本体（可移植资产）
+  GOVERNANCE.md / README.md / INSTALL.md
+  template/                  # 可安装参考实现（install.py 复制到目标项目）
+    server.py                # MCP server：start_run / append_receipt / check_complete
+    store.py                 # 收据 store（provenance 分级）
+    hooks/                   # check_path（gate）/ record_receipt / check_complete
+    smoke/self_check.py      # 会话自检
+    run_manifest.py          # 执行 harness（收据核心）
+  skills/                    # 5 个治理 skill（决策门 / 建胶囊 / 执行 / 复盘 / 知识治理）
+  bare.py                    # bare 模式驱动（任意 agent，免 Claude Code）
+  install.py / setup.sh / setup.ps1
+  examples/demo/             # demo 与 bare 演示胶囊
+  docs/                      # 证据分级 / 进化台账 / 测试规则 / 治理环 / 实证
 ```

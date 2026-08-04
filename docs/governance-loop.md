@@ -6,12 +6,12 @@
 `governance-pilot/`：MCP server（start_run/append_receipt/check_complete）+ hooks（check_path 确定性 gate / record_receipt / check_complete）+ store（收据）+ run_manifest（执行 Harness）。核心纪律：**receipt（harness_exec 真实执行）> observation（agent 自述）**，冲突时收据胜。
 
 ## 关键文件（先读）
-- `results/evidence-grading-spec-2026-08-03.md` —— 证据分级规则
-- `results/evolution-ledger-schema.md` —— 进化台账
-- `smoke/self_check.py` —— 基座体检（会话启动自动跑）
-- `smoke/smoke_client.py` —— 协议冒烟
-- `README.md` —— 机制说明
-- `task-capsules/` 现有胶囊可作模板（pilot-l1-l3-lanes-v2 / store-provenance-v1）
+- `docs/evidence-grading.md` —— 证据分级规则
+- `docs/evolution-ledger-schema.md` —— 进化台账
+- `template/smoke/self_check.py` —— 基座体检（会话启动自动跑）
+- `template/smoke/smoke_client.py` —— 协议冒烟
+- `CONSTITUTION.md` —— 治理协议本体
+- 胶囊模板参考 `examples/demo/bare-demo/`
 
 ## 标准执行序列（一个 benchmark 场景 = 一个胶囊 run）
 ```bash

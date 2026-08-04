@@ -11,6 +11,10 @@
 - 修改本胶囊以外文件
 - git commit / push
 
+## Read Routes
+- `TASK.md`（本文件，任务基线）
+- `contract.yaml`（验收定义）
+
 ## Authority
 - bare 模式演示胶囊（无 Claude Code，保留证据纪律核心）
 

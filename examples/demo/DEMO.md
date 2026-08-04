@@ -2,23 +2,22 @@
 
 从零看到「完成不可伪造」在你机器上跑起来。**用你的 agent（不需要 Claude Code）就能看核心。**
 
-## 第 1 步：bare 模式（任何 agent 都能跑）
+## 第 1 步：bare 模式（任何 agent 都能跑，不需要 API key）
 
 ```bash
 cd agent-governance
-export DEEPSEEK_API_KEY=sk-...        # 任意 OpenAI 兼容模型
 python bare.py examples/demo/bare-demo \
-  --task "create demo-output.txt with content 'hello-governance'"
+  --command "echo hello-governance > demo-output.txt"
 ```
 
 看输出里这行——**这就是证据纪律**：
 ```
-[bare] model proposed (observation): echo 'hello-governance' > demo-output.txt
-[bare] acceptance verify-output: exit 0 (RECEIPT)    ← 模型的话不算，check 过了才算
+[bare] command supplied by user: echo hello-governance > demo-output.txt
+[bare] acceptance verify-output: exit 0 (RECEIPT)    ← 谁说做好了都不算，check 过了才算
 verdict: PASS (acceptance receipt green)
 ```
 
-模型提议的命令是 observation；验收 check 的真实 exit code 才是 receipt。**模型说「做好了」≠ 完成。**
+命令是 observation；验收 check 的真实 exit code 才是 receipt。**「做好了」≠ 完成。**（想用模型自动提议命令，加 `--task --model --key-env`，可选。）
 
 ## 第 2 步（可选，Claude Code 用户）：完整治理环
 

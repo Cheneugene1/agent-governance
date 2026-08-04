@@ -1,6 +1,6 @@
 # 证据分级 Spec（F3 第一块 · approved）
 
-> 状态：**approved（2026-08-03 用户批准晋升）**。对应方向文档「问题1：如何定义证据等级」与事实地图失败模式 5。代码侧落地见胶囊 store-provenance-v1。
+> 状态：**approved（2026-08-03 用户批准晋升）**。对应方向文档「问题1：如何定义证据等级」与事实地图失败模式 5。代码侧落地：`template/store.py` 的 `append_receipt` 落 `provenance` 字段（`external_receipt` / `hook_observation`）。
 > 依据：本试点实测（receipt）+ factsheet。代码侧已有雏形（run_manifest `provenance`、store `append_receipt`）。
 
 ## 一、七类分级
